@@ -1,0 +1,42 @@
+/* Вход и приглашение */
+.door .logo { color: var(--ink); }
+.door main { --s1: 12px; --s2: 20px; --s3: 36px; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(32px, 5vw, 96px); padding: 136px var(--pad) 72px; overflow-x: clip; }
+.door [hidden] { display: none !important; }
+.door h1 { font-size: clamp(40px, 4.2vw, 80px); line-height: 1.08; }
+.ask { justify-self: start; width: min(100%, 560px); }
+.ask .lead { margin-top: var(--s2); color: var(--soft); text-wrap: pretty; }
+.ask form { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.ask label { display: grid; gap: 8px; font-weight: 600; font-size: 17px; }
+.ask small { font-size: 15px; font-weight: 500; color: var(--soft); }
+.ask input { width: 100%; height: 64px; padding: 0 28px; border: 2px solid #E4DBCD; border-radius: 99px; background: #fff; color: var(--ink); font: 600 19px Nunito, sans-serif; transition: border-color .2s; }
+.ask input:focus { outline: 0; border-color: var(--accent); }
+.ask input[aria-invalid=true] { border-color: #D6557A; }
+.ask .btn { justify-self: start; margin-top: var(--s1); border: 0; font-family: inherit; cursor: pointer; }
+.ask .btn:disabled { opacity: .6; cursor: default; }
+.code-form input { width: calc(var(--n, 4) * 46px + 72px); padding: 0 16px 0 36px; font: 400 36px Gabriela, serif; letter-spacing: 24px; }
+.again { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.plain { padding: 8px 0; border: 0; background: none; color: var(--deep); font: 700 17px Nunito, sans-serif; cursor: pointer; }
+.plain:hover { color: var(--ink); }
+.plain:disabled { color: var(--soft); font-weight: 600; cursor: default; }
+.err { margin-top: var(--s2); color: #A82B52; font-weight: 600; line-height: 1.4; }
+.err:empty { display: none; }
+.links { margin-top: var(--s3); gap: var(--s1); }
+
+/* типсы: сначала наброски, после почты цвет, после входа готовая роспись */
+.fan { position: relative; align-self: stretch; min-height: 520px; }
+.fan::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: 118%; aspect-ratio: 810 / 404; background: url(/img/bg/water-calm.webp) center / 100% 100%; opacity: .7; }
+.fan i { position: absolute; left: 50%; top: 50%; height: clamp(210px, 21vw, 390px); translate: -50% -50%; transform-origin: 50% 270%; rotate: calc(var(--n) * 8.6deg); filter: drop-shadow(0 10px 16px rgb(72 48 40 / .24)); }
+.fan img { height: 100%; width: auto; max-width: none; }
+.fan .flat, .fan .full { position: absolute; inset: 0; opacity: 0; transition: opacity .7s calc((var(--n) + 2.5) * 90ms); }
+[data-step=code] .flat, [data-step=in] .flat, [data-step=in] .full { opacity: 1; }
+
+.debug { position: fixed; left: 14px; bottom: 14px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100vw - 28px); padding: 10px 14px; border-radius: 22px; background: #2A2B31; color: #fff; font: 600 14px/1.3 Nunito, sans-serif; }
+.debug button { height: 32px; padding: 0 10px; border: 0; border-radius: 10px; background: #44464F; color: #fff; font: inherit; cursor: pointer; }
+
+@media (max-width: 900px) {
+  .door main { --s1: 10px; --s2: 16px; --s3: 28px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 44px; padding: 116px var(--pad) 110px; }
+  .ask { justify-self: stretch; width: 100%; }
+  .code-form input { width: 100%; }
+  .fan { min-height: 230px; align-self: auto; }
+  .fan i { height: 150px; }
+}

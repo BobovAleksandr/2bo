@@ -1,0 +1,18 @@
+# данные учениц: почты, сессии, заявки, чеки
+server/data/
+# черновики и личные фото, сайту не нужны
+/april-selfies.jpg
+/logo-test.png
+/tips-cutout-test.png
+/tips-cutout-v2.png
+/tips-cutout/
+# служебное
+.env*
+*.log
+*.new
+node_modules/
+__pycache__/
+site/_shot*.html
+site/_t.html
+Thumbs.db
+.DS_Store
