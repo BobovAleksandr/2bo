@@ -1,0 +1,41 @@
+/* Меньше цветов: главная, «Курс», «Все работы». Прежний разноцветный вариант: адрес с ?old (тогда этот файл не подключается)
+   Мазки и разводы мятные, розовый один: под «5 побед» */
+.nails::before, .awards::before, .mani::before, .contacts::before { background-image: url(img/bg/water-calm.webp); }
+.about li a::before, .about li:nth-child(2) a::before, .said li b::after, .said li:nth-child(2) b::after, .said li:nth-child(3) b::after { background-image: url(img/bg/stroke-mint.webp); }
+
+/* мятного меньше: разводы бледнее, в наградах и контактах их нет, мазки у фото еле заметны */
+.nails::before { opacity: .7; }
+.mani::before { opacity: .5; }
+.awards::before, .contacts::before { display: none; }
+.about li a::before { opacity: .45; }
+.foot { background: #F1F0ED; }
+
+/* контакты: фон чистый, акценты: мазок под «мне» и светло-мятные плашки */
+.contacts h2 span { position: relative; display: inline-block; }
+.contacts h2 span::after { content: ""; position: absolute; z-index: -1; left: -8px; right: -18px; bottom: -.12em; height: .36em; background: url(img/bg/stroke-mint.webp) center / 100% 100%; }
+.chats a { background: #E6F5F2; }
+.contacts > img { height: min(48vw, 92svh); }
+.contacts h2 { font-size: clamp(42px, 4.8vw, 92px); }
+.contacts p { font-size: clamp(18px, 1.45vw, 25px); }
+.chats { gap: 12px; max-width: 600px; margin: 36px 0 0; }
+.chats a { min-height: 88px; padding: 14px 32px 14px 18px; }
+.chats img { width: 56px; height: 56px; }
+.chats b { font-size: clamp(24px, 1.9vw, 36px); }
+@media (max-width: 1180px) and (min-width: 901px) { .chats a { min-height: 74px; padding: 10px 22px 10px 12px; } .chats img { width: 48px; height: 48px; } }
+@media (max-width: 900px) {
+  .contacts > img { height: 100vw; }
+  .chats { margin: 28px 0 0; }
+  .chats a { min-height: 76px; padding: 10px 22px 10px 12px; }
+  .chats img { width: 50px; height: 50px; }
+}
+
+/* «Мои работы»: заголовок и текст по центру, как у наград */
+.works > h2, .works > p { text-align: center; margin-left: auto; margin-right: auto; }
+
+/* «Курс»: разводы мятные и бледнее, мазки у цифр мятные. Сертификат остаётся цветным, как настоящий */
+.peek::before, .grow::before, .after::before { background-image: url(img/bg/water-calm.webp); }
+.peek::before, .grow::before { opacity: .7; }
+.way .n::after { background-image: url(img/bg/stroke-mint.webp); }
+
+/* «Все работы» */
+.after::before { opacity: .6; }
