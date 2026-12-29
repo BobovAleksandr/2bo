@@ -51,11 +51,11 @@
 .after .actions { justify-content: center; }
 
 /* крупный просмотр: стрелки ведут по всем фото работы, потом к следующей */
-.one { --low: 40px; background: var(--bg) var(--water, none) center / cover; }
+.one { --low: 40px; background: var(--bg); }
 .one.pack { --low: 132px; }
 .shot { position: absolute; inset: 40px 0 var(--low); margin: auto; max-width: calc(100vw - 220px); max-height: calc(100dvh - 40px - var(--low)); width: auto; height: auto; border-radius: clamp(28px, 3vw, 56px); }
 .one.cut .shot { width: calc(100vw - 260px); height: calc(100dvh - 80px - var(--low)); object-fit: contain; border-radius: 0; filter: drop-shadow(0 16px 20px rgb(72 48 40 / .25)); }
-.shot.in { animation: come .35s cubic-bezier(.2, .8, .2, 1); }
+.shot.in { animation: come .3s cubic-bezier(.2, .8, .2, 1); }
 @keyframes come { from { opacity: 0; scale: .97; } }
 .one button { background: #fff; color: var(--ink); transition: background-color .2s; }
 .one button:hover { background: var(--tint); }

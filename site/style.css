@@ -65,6 +65,10 @@ h1 { font-size: clamp(48px, 6vw, 104px); line-height: 1.04; }
 /* сет, собранный из отдельных типс */
 .set { position: absolute; pointer-events: none; filter: drop-shadow(0 10px 12px rgb(72 48 40 / .22)); }
 .set i { position: absolute; inset: 0; background-size: 100% 100%; clip-path: polygon(var(--p)); transform-origin: var(--o); transition: transform .6s cubic-bezier(.3, 1.45, .45, 1), opacity .3s; }
+/* нарезанные типсы: контур и тень уже в картинке */
+.set.cut { filter: none; }
+.set.cut i { inset: auto; clip-path: none; }
+.pane, .deep { display: contents; }
 
 /* ряд ногтей, веер вылезает из одной типсы */
 .nails { display: flex; gap: 14px; height: clamp(460px, 37.5vw, 640px); margin: 50px var(--pad) 0; }
@@ -87,6 +91,7 @@ h1 { font-size: clamp(48px, 6vw, 104px); line-height: 1.04; }
 html:has(.big[open]) { overflow: hidden; }
 .big[open] { animation: open .45s cubic-bezier(.2, .8, .2, 1); }
 @keyframes open { from { opacity: 0; } }
+.sea { position: absolute; inset: 0; pointer-events: none; }
 .room { position: absolute; inset: 0; cursor: pointer; }
 .big .set i { transition-duration: .9s, .3s; transition-delay: calc(var(--n) * 45ms); }
 .big .set.row i { transform: var(--row); }
@@ -337,14 +342,21 @@ h2 { font-size: clamp(36px, 4.4vw, 68px); line-height: 1.1; }
   .wins b { font-size: 38px; }
   .works { padding: 80px 0 60px; }
   .works > p { margin-right: var(--pad); }
-  /* карусель: прокрутка родная, ширину карточек и раскрытие веера ведёт variants.js */
+  /* карусель: прокрутка родная, ширину карточек и раскрытие веера ведёт works.js */
   .nails::before { display: none; }
-  .nails { display: block; margin: 30px 0 0; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  /* z-index: рисуется после остальных секций, иначе браузер каждый кадр сверяет с каруселью всю страницу */
+  .nails { position: relative; z-index: 1; display: block; margin: 30px 0 0; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .nails::-webkit-scrollbar { display: none; }
   .track { display: block; position: relative; height: 100%; }
   .view { display: block; position: sticky; left: 0; height: 100%; overflow: hidden; }
   .stop { display: block; position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
-  .nail { position: absolute; left: 0; top: 0; height: 100%; border-radius: clamp(28px, 8.7vw, 56px); }
+  .nail { position: absolute; left: 0; top: 0; height: 100%; border-radius: clamp(28px, 8.7vw, 56px); background: none; pointer-events: none; }
+  .pane, .deep { display: block; position: absolute; inset: 0; }
+  .pane { border-radius: inherit; background: var(--c); overflow: hidden; pointer-events: auto; }
+  .nail:not(.far) :is(.pane, .deep, .set), .nail:not(.far) { will-change: transform; }
+  .nail:not(.far) .set i { will-change: transform, opacity; }
+  .nail:not(.far) .water { will-change: opacity; }
+  .nail.far { visibility: hidden; }
   .nail, .nail .water, .nail .set, .nail .set i { transition: none !important; }
   .big .prev, .big .next { top: auto; bottom: 24px; }
   .course { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 20px 0 80px; }

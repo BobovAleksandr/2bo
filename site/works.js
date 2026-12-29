@@ -1,5 +1,5 @@
 // Галерея «Мои работы»: на компьютере ряд ногтей, на телефоне карусель, по клику работа на весь экран.
-// Контуры типс лежат в tips.js
+// Контуры типс лежат в tips.js. На телефоне типсы уже нарезаны (img/tips, tips-cut.js): вырезать их на лету ему тяжело
 (() => {
 // размер картинки, типса-лицо, цвет карточки, цвет при наведении, широкая ли карточка, описание
 const SETS = {
@@ -16,14 +16,24 @@ const names = Object.keys(SETS), $ = s => document.querySelector(s);
 const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
 const paint = (e, n) => { e.style.setProperty('--c', SETS[n][3]); e.style.setProperty('--h', SETS[n][4]); };
 
+// cut: каждая типса отдельной картинкой с тенью, иначе всё фото сета, обрезанное по контуру
+function dress(s, n, cut, load) {
+  s.cut = cut; s.classList.toggle('cut', cut);
+  [...s.children].forEach((e, i) => {
+    const st = e.style, [l, t, w, h] = CUT[n][i], [x, y] = TIPS[n][i].o.split(' ').map(parseFloat);
+    [st.left, st.top, st.width, st.height] = cut ? [l, t, w, h].map(z => z + '%') : ['', '', '', ''];
+    st.setProperty('--o', cut ? `${(x - l) / w * 100}% ${(y - t) / h * 100}%` : TIPS[n][i].o);
+    st.backgroundImage = load ? `url(img/${cut ? `tips/${n}-${i}` : n}.webp)` : '';
+  });
+}
 function makeSet(n, load) {
   const s = el('div', 'set'), t = TIPS[n];
   t.forEach((q, i) => {
     const e = el('i', i === SETS[n][2] ? 'face' : ''), m = (t.length - 1) / 2, st = e.style;
-    if (load) st.backgroundImage = `url(img/${n}.webp)`;
-    st.setProperty('--p', q.p); st.setProperty('--o', q.o); st.setProperty('--n', Math.round(Math.abs(i - m)));
+    st.setProperty('--p', q.p); st.setProperty('--n', Math.round(Math.abs(i - m)));
     s.append(e);
   });
+  dress(s, n, phone(), load);
   return s;
 }
 // вписать сет в w x h, вернуть размеры и точки типс в пикселях
@@ -72,13 +82,19 @@ function sizes() {
 function draw() {
   if (!phone()) return;
   const p = box.scrollLeft / m.step; at = Math.round(p);
-  nails.forEach(({ c, s, w }, i) => {
-    const t = ((i - p + N / 2) % N + N) % N - N / 2, e = Math.max(0, 1 - Math.abs(t)), u = clamp((e - .1) / .9, 0, 1) ** 2, q = 1 - u, f = s.fold;
-    c.style.width = m.w + (m.open - m.w) * e + 'px';
-    c.style.transform = `translateX(${(m.W - m.open) / 2 + t * (m.w + m.gap) + (m.open - m.w) * clamp(t, 0, 1)}px)`;
-    c.tabIndex = Math.abs(t) < 1.5 ? 0 : -1;
+  nails.forEach(({ c, b, d, s, w }, i) => {
+    const t = ((i - p + N / 2) % N + N) % N - N / 2, far = Math.abs(t) > 2.5;
+    // то, что за краем экрана, не трогаем
+    if (c.far !== far) { c.far = far; c.classList.toggle('far', far); }
+    if (far && c.e === 0) return;
+    const e = Math.max(0, 1 - Math.abs(t)), u = clamp((e - .1) / .9, 0, 1) ** 2, q = 1 - u, f = s.fold;
+    // ширина карточек не меняется: внешний слой закрывает лишнее слева, внутренний справа, содержимое остаётся посередине
+    const hide = (m.open - m.w) * (1 - e);
+    c.style.transform = `translate3d(${(m.W - m.open) / 2 + t * (m.w + m.gap) + (m.open - m.w) * clamp(t, 0, 1)}px, 0, 0)`;
+    b.style.transform = `translate3d(${-hide}px, 0, 0)`; d.style.transform = `translate3d(${hide / 2}px, 0, 0)`;
+    const tab = Math.abs(t) < 1.5 ? 0 : -1; if (c.tabIndex !== tab) c.tabIndex = tab;
     if (c.e === e) return; c.e = e;
-    c.setAttribute('aria-expanded', e > .5);
+    const open = String(e > .5); if (c.getAttribute('aria-expanded') !== open) c.setAttribute('aria-expanded', open);
     w.style.opacity = u;
     s.style.transform = `translate(${f.x * q}px, ${f.y * q}px) rotate(${f.r * q}deg) scale(${1 + (f.k - 1) * q ** 4})`;
     [...s.children].forEach((x, n) => { x.style.transform = f.flat ? `translateX(${f.tips[n] * q}px)` : `rotate(${f.tips[n] * q}deg)`; if (!x.className) x.style.opacity = clamp(u * 4, 0, 1); });
@@ -87,17 +103,17 @@ function draw() {
 function rows() {
   if (!phone()) {
     box.style.height = track.style.width = ''; 
-    nails.forEach(({ c, s, w }) => { c.e = null; c.tabIndex = 0; c.style.width = c.style.transform = w.style.opacity = s.style.transform = ''; [...s.children].forEach(x => x.style.transform = x.style.opacity = ''); });
+    nails.forEach(({ c, b, d, s, w }) => { c.e = c.far = null; c.classList.remove('far'); c.tabIndex = 0; c.style.width = c.style.transform = b.style.transform = d.style.transform = w.style.opacity = s.style.transform = ''; [...s.children].forEach(x => x.style.transform = x.style.opacity = ''); });
     return;
   }
-  const keep = at; nails.forEach(({ c }) => c.e = null);
+  const keep = at; nails.forEach(({ c }) => { c.e = null; c.style.width = m.open + 'px'; });
   box.style.height = m.h + 'px'; view.style.width = m.W + 'px'; track.style.width = m.W + m.step * (stops.length - 1) + 'px';
   stops.forEach((s, i) => s.style.left = i * m.step + 'px');
   box.scrollTo({ left: keep * m.step, behavior: 'instant' }); draw();
 }
 box.addEventListener('scroll', draw, { passive: true });
 const nails = names.map(n => {
-  const c = el('button', 'nail'), s = makeSet(n); c.setAttribute('aria-label', SETS[n][6]); paint(c, n); const w = Object.assign(el('img', 'water'), { alt: '' }); c.append(w, s); view.append(c);
+  const c = el('button', 'nail'), s = makeSet(n); c.setAttribute('aria-label', SETS[n][6]); paint(c, n); const w = Object.assign(el('img', 'water'), { alt: '' }); const b = el('span', 'pane'), d = el('span', 'deep'); d.append(w, s); b.append(d); c.append(b); view.append(c);
   const on = () => { nails.forEach(x => { x.c.classList.toggle('on', x.c === c); x.c.setAttribute('aria-expanded', x.c === c); }); };
   c.onpointerenter = e => e.pointerType === 'mouse' && !phone() && on();
   // нажатие на свёрнутую карточку раскрывает её, на раскрытую открывает работу на весь экран
@@ -107,7 +123,7 @@ const nails = names.map(n => {
     else phone() ? go() : on();
   };
   c.onfocus = () => c.matches(':focus-visible') && (phone() ? go() : on());
-  return { n, c, s, w };
+  return { n, c, b, d, s, w };
 });
 nails[0].c.classList.add('on');
 
@@ -123,31 +139,46 @@ function rowUp(s, n) {
     g.forEach((q, i) => {
       const e = s.children[r * per + i], tx = x - q.L * k - parseFloat(s.style.left), ty = cy - (q.T + q.B) / 2 * k - parseFloat(s.style.top); x += q.w * k + gap;
       // поворот вокруг центра типсы, а не вокруг точки веера
-      e.style.transformOrigin = '0 0';
+      const [l, t] = s.cut ? CUT[n][r * per + i] : [0, 0]; e.style.transformOrigin = `${-l * f.a / 100}px ${-t * f.b / 100}px`;
       e.style.setProperty('--row', `translate(${tx}px, ${ty}px) rotate(${-q.ang * 180 / Math.PI}deg) scale(${k}) translate(${-q.c[0]}px, ${-q.c[1]}px)`);
       e.style.transform = '';
     });
   }
 }
-function setBig(n) {
-  clearTimeout(timer); room.replaceChildren(); bigN = n; bigSet = makeSet(n, true); room.append(bigSet); paint(big, n); big.style.backgroundImage = `url(img/bg/water-${n}.webp)`; rowUp(bigSet, n);
-  timer = setTimeout(() => bigSet.classList.add('row'), 650);
+const files = n => [`img/bg/water-${n}.webp`, ...(phone() ? TIPS[n].map((_, i) => `img/tips/${n}-${i}.webp`) : [`img/${n}.webp`])];
+const near = d => names[(names.indexOf(bigN) + d + N) % N];
+async function setBig(n) {
+  bigN = n;
+  await Promise.all(files(n).map(ready));
+  if (bigN !== n || !big.open) return;  // пока грузилось, листнули дальше или закрыли
+  clearTimeout(timer); const s = bigSet = makeSet(n, true); s.of = n; const old = room.lastChild; room.replaceChildren(...(old ? [old] : []), s); paint(big, n);
+  // прежние типсы тают, новые проявляются в такт с фоном
+  if (!calm.matches) { s.animate({ opacity: [0, 1] }, SWAP); old?.animate({ opacity: [1, 0] }, SWAP).finished.then(() => old.remove(), () => {}); } else old?.remove();
+  sea(big, SETS[n][3], files(n)[0]); rowUp(s, n);
+  timer = setTimeout(() => s.classList.add('row'), 650);
+  [near(1), near(-1)].forEach(x => files(x).map(ready));  // соседние заранее, чтобы листалось сразу
 }
-function openBig(n) { big.showModal(); setBig(n); }
-const step = d => setBig(names[(names.indexOf(bigN) + d + names.length) % names.length]);
+function openBig(n) { clearTimeout(timer); room.replaceChildren(); bigSet = null; big.querySelectorAll('.sea').forEach(e => e.remove()); paint(big, n); big.showModal(); setBig(n); }
+const step = d => setBig(near(d));
 $('.big .x').onclick = () => big.close(); $('.big .prev').onclick = () => step(-1); $('.big .next').onclick = () => step(1);
-room.onclick = () => bigSet.classList.toggle('row');
+room.onclick = () => bigSet?.classList.toggle('row');
 big.onkeydown = e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
 
+let loaded = false, seenW;
 function layout() {
-  const col = phone(); if (!col) box.style.height = '';
+  const col = phone();
+  // на телефоне при прокрутке прячется адресная строка: ширина та же, пересчитывать нечего
+  if (col && innerWidth === seenW && !big.open) return;
+  seenW = innerWidth;
+  nails.forEach(({ n, s }) => { if (s.cut !== col) dress(s, n, col, loaded); });
+  if (!col) box.style.height = '';
   const W = box.clientWidth; sizes();
   const closedW = (W - 14 * 7) / 12.4, ow = col ? m.open : closedW * 5.4, oh = col ? m.h : box.clientHeight;
   nails.forEach(({ n, s }) => { const f = fit(s, n, ow * (col ? .9 : .82), oh * .8); fold(s, n, col ? m.w * .78 : closedW * .74, oh * (col ? .8 : .76), f); });
   rows();
-  if (big.open) rowUp(bigSet, bigN);
+  if (big.open && bigSet) rowUp(bigSet, bigSet.of);
 }
 layout(); addEventListener('resize', layout);
 // картинки грузим, когда до галереи остаётся пара экранов
-new IntersectionObserver((l, io) => { if (l.some(x => x.isIntersecting)) { io.disconnect(); nails.forEach(({ n, s, w }) => { w.src = `img/bg/water-${n}.webp`; [...s.children].forEach(e => e.style.backgroundImage = `url(img/${n}.webp)`); }); } }, { rootMargin: '1200px' }).observe(box);
+new IntersectionObserver((l, io) => { if (l.some(x => x.isIntersecting)) { io.disconnect(); loaded = true; nails.forEach(({ n, s, w }) => { w.src = `img/bg/water-${n}.webp`; dress(s, n, s.cut, true); }); } }, { rootMargin: '1200px' }).observe(box);
 })();

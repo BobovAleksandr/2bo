@@ -20,14 +20,19 @@ picks.forEach(p => p.onclick = async () => {
   if (move === last) root.classList.remove('moving');
 });
 
-const box = document.querySelector('.one'), img = box.querySelector('.shot'), strip = box.querySelector('.strip');
-let at, n = 0, key = false;
+const box = document.querySelector('.one'), strip = box.querySelector('.strip');
+let img = box.querySelector('.shot'), at, drawn, n = 0, key = false;
 // все фото работы: первое то же, что на карточке
 const shots = w => [w.querySelector('.front img').getAttribute('src').replace('all/s/', 'all/'), ...(w.dataset.more || '').split(' ').filter(Boolean)];
-function show(w, k = 0) {
+const water = (w, k) => !k && (w.style.getPropertyValue('--wash').match(/url\(["']?(.+?)["']?\)/) || [])[1];
+const load = (w, k) => Promise.all([ready(shots(w)[k]), water(w, k) && ready(water(w, k))]);
+async function show(w, k = 0) {
+  at = w; n = k;
+  const [pic] = await load(w, k);
+  if (at !== w || n !== k || !box.open) return;  // пока грузилось, листнули дальше или закрыли
   const list = shots(w), name = w.querySelector('.front img').alt, cut = w.classList.contains('cut');
-  if (w !== at) {
-    at = w;
+  if (w !== drawn) {
+    drawn = w;
     box.classList.toggle('pack', list.length > 1);
     strip.replaceChildren(...(list.length > 1 ? list : []).map((src, i) => {
       const b = document.createElement('button'), t = new Image();
@@ -36,19 +41,26 @@ function show(w, k = 0) {
       t.src = src.replace(/all\/(?!s\/)/, 'all/s/'); t.alt = ''; b.append(t); return b;
     }));
   }
-  n = k;
   [...strip.children].forEach((b, i) => b.setAttribute('aria-current', i === k));
   box.classList.toggle('cut', cut && !k);
-  box.style.setProperty('--water', !k && w.style.getPropertyValue('--wash') || 'none');
-  img.classList.remove('in'); void img.offsetWidth; img.classList.add('in');
-  img.src = list[k]; img.alt = k ? `${name}, фото ${k + 1}` : name;
+  sea(box, 'var(--bg)', water(w, k));
+  pic.className = 'shot in'; pic.alt = k ? `${name}, фото ${k + 1}` : name;
+  if (pic !== img) { img.replaceWith(pic); img = pic; }
+  [1, -1].forEach(d => load(...next(d)));  // соседние заранее, чтобы листалось сразу
 }
-function step(d) {
-  if (shots(at)[n + d]) return show(at, n + d);
+function next(d) {
+  if (shots(at)[n + d]) return [at, n + d];
   const l = shown(), w = l[(l.indexOf(at) + d + l.length) % l.length];
-  show(w, d < 0 ? shots(w).length - 1 : 0);
+  return [w, d < 0 ? shots(w).length - 1 : 0];
 }
-works.forEach(w => w.onclick = () => { show(w); box.showModal(); });
+const step = d => show(...next(d));
+// открываем с чистого листа: прошлая работа не мелькает
+function open(w) {
+  const blank = new Image(); blank.className = 'shot'; blank.alt = ''; img.replaceWith(blank); img = blank;
+  box.querySelectorAll('.sea').forEach(e => e.remove()); strip.replaceChildren(); drawn = null;
+  box.showModal(); show(w);
+}
+works.forEach(w => w.onclick = () => open(w));
 box.querySelector('.prev').onclick = () => step(-1);
 box.querySelector('.next').onclick = () => step(1);
 box.querySelector('.x').onclick = () => box.close();
